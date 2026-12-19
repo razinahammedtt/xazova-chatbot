@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xazova — KTU AI Study Friend</title>
+<meta name="description" content="Xazova researches KTU notes and previous question papers, explains chapters in simple English, and predicts likely exam topics. By Razin Ahammed.">
+<style>
+  :root{--bg:#0b1020;--card:#151b33;--text:#eef1ff;--muted:#aab3d6;--accent:#7c5cff;--accent2:#00c2a8;--border:#26305a}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0b1020,#131a3a);color:var(--text)}
+  header{padding:28px 18px 10px;text-align:center} h1{margin:0;font-size:42px;letter-spacing:.5px} h1 span{color:var(--accent2)}
+  .tag{color:var(--muted);margin-top:6px} main{max-width:920px;margin:0 auto;padding:18px;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:#0e1430;color:var(--text);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;cursor:pointer;margin:8px 8px 0 0}
+  button.secondary{background:var(--accent2);color:#04231d;font-weight:600}
+  a.btn{display:inline-block;background:#1d2650;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 8px 0 0;text-decoration:none}
+  .out{white-space:pre-wrap;line-height:1.55;background:#0e1430;border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
+  .small{font-size:13px;color:var(--muted);line-height:1.5} footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Xa<span>zova</span></h1>
+  <p class="tag">Your AI study friend for KTU engineering students</p>
+  <p class="small">Research KTU notes &amp; previous question papers · Simple-English answers · Exam topic prediction</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Your KTU details</h2>
+    <div class="grid">
+      <div><label>Scheme</label><select id="scheme"><option>2024</option><option>2019</option></select></div>
+      <div><label>Semester</label><select id="sem"><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option><option>S7</option><option>S8</option></select></div>
+      <div><label>Branch</label><select id="branch"><option>Artificial Intelligence &amp; Data Science</option><option>Computer Science</option><option>Electronics &amp; Communication</option><option>Electrical &amp; Electronics</option><option>Mechanical</option><option>Civil</option><option>Other</option></select></div>
+      <div><label>Module</label><select id="module"><option>Module 1</option><option>Module 2</option><option>Module 3</option><option>Module 4</option><option>Module 5</option><option>All modules</option></select></div>
+    </div>
+    <label>Subject name / course code</label>
+    <input id="subject" placeholder="Example: GYMAT101 Mathematics, or Data Structures">
+    <label>Your question / chapter / topic</label>
+    <textarea id="question" rows="3" placeholder="Example: Explain this module simply and give important questions"></textarea>
+    <button onclick="research()">🔎 Research notes &amp; PYQ</button>
+    <button class="secondary" onclick="studyPlan()">📚 Make my study plan</button>
+    <div id="links"></div>
+    <div class="out" id="plan">Fill your details, then tap Research or Study plan.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Exam prediction</h2>
+    <p class="small">Paste topics/questions from previous papers, one per line, like <b>2024: Binary search tree</b>. Xazova counts repeats and ranks likely topics. This is a prediction from past patterns — not a guarantee.</p>
+    <textarea id="pyq" rows="7" placeholder="2023: Stack operations&#10;2024: Stack operations&#10;2025: Queue operations&#10;2024: Binary search tree"></textarea>
+    <button onclick="predict()">🔮 Predict likely topics</button>
+    <div class="out" id="prediction">Your High / Medium / Low chance topics will appear here.</div>
+  </section>
+
+  <section class="card">
+    <h2>About Xazova</h2>
+    <p class="small">Built by <b>Razin Ahammed</b>, Artificial Intelligence &amp; Data Science student (Class of 2030), Eranad Knowledge City Technical Campus, affiliated to APJ Abdul Kalam Technological University (KTU), Kerala. Xazova helps students prepare: it researches public KTU notes and previous papers, explains in simple English with sources, and predicts likely exam topics. It is for study preparation, not for cheating in a live exam. AI can make mistakes — always verify with your syllabus and teacher.</p>
+  </section>
+</main>
+<footer>Xazova — your AI study friend · Made by Razin Ahammed</footer>
+<script>
+const $=id=>document.getElementById(id);
+function details(){return{scheme:$('scheme').value,sem:$('sem').value,branch:$('branch').value,module:$('module').value,subject:$('subject').value.trim()||'my subject',question:$('question').value.trim()}}
+function g(q){return 'https://www.google.com/search?q='+encodeURIComponent(q)}
+function research(){
+  const d=details(); const base=`KTU ${d.scheme} scheme ${d.sem} ${d.subject} ${d.module}`;
+  const links=[
+    ['📘 KTU notes',g(base+' notes site:ktunotes.in')],
+    ['📝 Previous question papers',g(base+' previous question papers PYQ')],
+    ['📚 Syllabus',g(`KTU ${d.scheme} scheme ${d.subject} syllabus`)],
+    ['🎓 KTU official',g('site:ktu.edu.in previous question papers '+d.subject)],
+    ['💡 Important questions',g(base+' important questions')],
+    ['▶️ Video classes',g(base+' KTU video class Malayalam English')]
+  ];
+  $('links').innerHTML=links.map(l=>`<a class="btn" target="_blank" rel="noopener" href="${l[1]}">${l[0]}</a>`).join('');
+  $('plan').textContent=`Research started for ${d.subject} (${d.scheme} scheme, ${d.sem}, ${d.branch}, ${d.module}).\n\nOpen the links above. Xazova's research rule: check the official KTU syllabus first, then notes, then previous papers. If a previous paper is not found online, Xazova must say so — never invent one.`;
+}
+function studyPlan(){
+  const d=details();
+  $('plan').textContent=`Xazova study plan — ${d.subject}, ${d.module} (${d.scheme} scheme, ${d.sem})\n\n1. Read the KTU syllabus topics for ${d.module} (15 min).\n2. Research notes and mark repeated topics from previous papers (30 min).\n3. Learn each important topic in simple English; write 5-line short notes.\n4. Practise previous questions: 3-mark short answers first, then long answers.\n5. Use the Exam Prediction box below to decide what to study first.\n6. Revise with a self-quiz before sleeping.\n\nYour question: ${d.question||'(add a question above for a focused plan)'}`;
+}
+function predict(){
+  const lines=$('pyq').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){$('prediction').textContent='Paste previous-paper topics first, one per line.';return}
+  const map={};
+  lines.forEach(line=>{
+    const m=line.match(/^(\d{4})\s*[:\-]\s*(.+)$/);
+    const year=m?m[1]:'—'; const topic=(m?m[2]:line).trim();
+    const key=topic.toLowerCase();
+    if(!map[key])map[key]={topic,years:[]};
+    map[key].years.push(year);
+  });
+  const rows=Object.values(map).sort((a,b)=>b.years.length-a.years.length);
+  const label=n=>n>=3?'🔴 High chance':n===2?'🟠 Medium chance':'🟡 Low chance';
+  $('prediction').textContent='Xazova exam prediction (from past patterns — not a guarantee)\n\n'+
+    rows.map((r,i)=>`${i+1}. ${label(r.years.length)} — ${r.topic} (asked ${r.years.length} time(s): ${r.years.join(', ')})`).join('\n')+
+    '\n\nStudy order: High chance first, then Medium, then Low.';
+}
+</script>
+</body>
+</html>
