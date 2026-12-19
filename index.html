@@ -19,6 +19,12 @@
   a.btn{display:inline-block;background:#1d2650;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 8px 0 0;text-decoration:none}
   .out{white-space:pre-wrap;line-height:1.55;background:#0e1430;border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
   .small{font-size:13px;color:var(--muted);line-height:1.5} footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+  .chat{height:340px;overflow-y:auto;background:#0e1430;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:85%;padding:10px 13px;border-radius:14px;line-height:1.5;white-space:pre-wrap;font-size:15px}
+  .msg.bot{background:#1d2650;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .chatrow{display:flex;gap:8px;margin-top:10px}.chatrow input{flex:1}.chatrow button{margin:0}
+  .chip{background:#1d2650;border:1px solid var(--border);color:var(--text);font-size:13px;padding:8px 11px}
 </style>
 </head>
 <body>
@@ -37,7 +43,7 @@
       <div><label>Module</label><select id="module"><option>Module 1</option><option>Module 2</option><option>Module 3</option><option>Module 4</option><option>Module 5</option><option>All modules</option></select></div>
     </div>
     <label>Subject name / course code</label>
-    <input id="subject" placeholder="Example: GYMAT101 Mathematics, or Data Structures">
+    <input id="subject" placeholder="Example: GAMAT101 Mathematics, or UCEST105 Python">
     <label>Your question / chapter / topic</label>
     <textarea id="question" rows="3" placeholder="Example: Explain this module simply and give important questions"></textarea>
     <button onclick="research()">🔎 Research notes &amp; PYQ</button>
@@ -52,6 +58,24 @@
     <textarea id="pyq" rows="7" placeholder="2023: Stack operations&#10;2024: Stack operations&#10;2025: Queue operations&#10;2024: Binary search tree"></textarea>
     <button onclick="predict()">🔮 Predict likely topics</button>
     <div class="out" id="prediction">Your High / Medium / Low chance topics will appear here.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Chat with Xazova</h2>
+    <p class="small">Ask Xazova about your subject, module, important questions, or exam prediction. This public chat is a starter version — full AI answers with live research are coming in the next phase.</p>
+    <div class="chat" id="chat">
+      <div class="msg bot">Hi, I am Xazova — your AI study friend. Tell me your subject code and module, for example: GAMAT101 Module 4 important questions.</div>
+    </div>
+    <div>
+      <button class="chip" onclick="quickChat('GAMAT101 Module 4 important questions')">GAMAT101 Module 4</button>
+      <button class="chip" onclick="quickChat('UCEST105 Module 1 important questions')">UCEST105 Module 1</button>
+      <button class="chip" onclick="quickChat('How does exam prediction work?')">Exam prediction</button>
+      <button class="chip" onclick="quickChat('Make a study plan for me')">Study plan</button>
+    </div>
+    <div class="chatrow">
+      <input id="chatInput" placeholder="Chat with Xazova…" onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">Send</button>
+    </div>
   </section>
 
   <section class="card">
@@ -97,6 +121,38 @@ function predict(){
   $('prediction').textContent='Xazova exam prediction (from past patterns — not a guarantee)\n\n'+
     rows.map((r,i)=>`${i+1}. ${label(r.years.length)} — ${r.topic} (asked ${r.years.length} time(s): ${r.years.join(', ')})`).join('\n')+
     '\n\nStudy order: High chance first, then Medium, then Low.';
+}
+function addMsg(text,who){
+  const div=document.createElement('div');div.className='msg '+who;div.textContent=text;
+  $('chat').appendChild(div);$('chat').scrollTop=$('chat').scrollHeight;
+}
+function quickChat(text){$('chatInput').value=text;sendChat()}
+function xazovaReply(q){
+  const s=q.toLowerCase(); const d=details();
+  if(s.includes('gamat101')&&(s.includes('module 4')||s.includes('module-4'))){
+    return 'GAMAT101 Module 4 (AI & Data Science) is Optimization: Lagrange multipliers (one and two constraints), steepest descent, and LPP formulation + graphical method.\n\nImportant questions:\n1. Find extreme values of f(x,y)=xy subject to x+y=16. (Answer: x=8, y=8, maximum 64)\n2. Lagrange multipliers with two constraints.\n3. Formulate an LPP from a word problem.\n4. Solve an LPP by the graphical method.\n5. Steepest descent method steps.\n\nStudy Lagrange multipliers first — it repeats in previous papers. Use Research above with subject GAMAT101 and Module 4 for notes and PYQ links.';
+  }
+  if(s.includes('ucest105')){
+    return 'UCEST105 Algorithmic Thinking with Python, Module 1: problem-solving strategies (trial and error, heuristics, means-ends analysis, backtracking), the problem-solving process, and Python basics — variables, data types, input/output, operators and precedence.\n\nImportant questions:\n1. Explain problem-solving strategies with examples.\n2. Steps in the problem-solving process.\n3. Python operators and precedence with examples.\n4. Write a Python program using input and print.';
+  }
+  if(s.includes('prediction')||s.includes('predict')){
+    return 'Exam prediction counts how many times a topic came in previous papers. Paste topics in the Exam Prediction box above, one per line with years, like:\n2024: Lagrange multipliers\n2025: Lagrange multipliers\n2026: Lagrange multipliers\n\n3 or more times = High chance. Study those first. It is a prediction, not a guarantee.';
+  }
+  if(s.includes('study plan')||s.includes('timetable')){
+    return `Here is a simple study plan for ${d.subject}, ${d.module} (${d.scheme} scheme, ${d.sem}):\n1. Read syllabus topics (15 min)\n2. Research notes + previous papers (30 min)\n3. Learn important topics in simple English, write short notes\n4. Practise 3-mark and long questions\n5. Predict likely topics and revise High chance first\n6. Self-quiz before sleeping`;
+  }
+  if(s.includes('lagrange')){
+    return 'Lagrange multipliers find maximum/minimum of f(x,y) with a condition g(x,y)=c.\nSteps:\n1. Write ∇f = λ∇g\n2. Solve with the condition\n3. Find x, y and the extreme value\nExample: f=xy, x+y=16 gives x=8, y=8, maximum 64.';
+  }
+  if(s.includes('hello')||s.includes('hi ')||s==='hi'){
+    return 'Hi! I am Xazova. Ask me like this: "GAMAT101 Module 4 important questions" or fill your KTU details above and tap Research.';
+  }
+  return `Good question. For "${q}", do this:\n1. Fill scheme, semester, branch, subject code and module in section 1.\n2. Tap "Research notes & PYQ" to open KTU notes, previous papers and syllabus links.\n3. Ask me with a subject code + module, for example GAMAT101 Module 4 or UCEST105 Module 1, and I will give important questions.\n\nFull AI answers with live research are coming in the next phase.`;
+}
+function sendChat(){
+  const q=$('chatInput').value.trim(); if(!q)return;
+  addMsg(q,'user'); $('chatInput').value='';
+  setTimeout(()=>addMsg(xazovaReply(q),'bot'),350);
 }
 </script>
 </body>
